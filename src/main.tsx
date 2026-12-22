@@ -8,10 +8,6 @@ import { autoCleanupStorage } from './utils/storage'
 
 autoCleanupStorage()
 
-if (import.meta.env.DEV) {
-  import('./debug/devtools').then(m => m.setupDevtools())
-}
-
 ReactDOM.createRoot(document.getElementById('root') ?? document.createElement('div')).render(
   <React.StrictMode>
     <RouterProvider router={router} />

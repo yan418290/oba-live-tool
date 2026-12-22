@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OBA 直播工具 - 授权激活</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: radial-gradient(1200px 500px at 50% -10%, #1b2440 0%, #0b0d12 55%, #08090d 100%);
+        color: #e8ecf5;
+        font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+        user-select: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .drag {
+        -webkit-app-region: drag;
+        height: 34px;
+        flex: none;
+      }
+      .wrap {
+        flex: 1;
+        padding: 4px 34px 22px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #5b7cfa, #7b5cff 55%, #39c6ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(91, 124, 250, 0.35);
+        letter-spacing: 0.5px;
+      }
+      .brand h1 {
+        font-size: 21px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.3px;
+      }
+      .brand p {
+        margin: 2px 0 0;
+        color: #8b96ad;
+        font-size: 12.5px;
+      }
+      .card {
+        background: rgba(20, 25, 38, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+      .label {
+        font-size: 12px;
+        color: #8b96ad;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .fp-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .fp {
+        flex: 1;
+        min-width: 0;
+        font-family: "Consolas", "Cascadia Code", monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        letter-spacing: 0.2px;
+        color: #cfd8ea;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 9px;
+        padding: 9px 12px;
+        user-select: all;
+        word-break: break-all;
+      }
+      .btn {
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 16px;
+        font-size: 13.5px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+        white-space: nowrap;
+      }
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #c6d0e4;
+      }
+      .btn-ghost:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #4f73f8, #6a5cf5);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 6px 18px rgba(79, 115, 248, 0.3);
+      }
+      .btn-primary:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+      .btn-trial {
+        width: 100%;
+        background: rgba(57, 198, 255, 0.12);
+        border: 1px solid rgba(57, 198, 255, 0.35);
+        color: #8fe3ff;
+        font-weight: 600;
+        padding: 12px 16px;
+      }
+      .btn-trial:hover:not(:disabled) {
+        background: rgba(57, 198, 255, 0.2);
+      }
+      .input-row {
+        display: flex;
+        gap: 10px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 9px;
+        padding: 10px 12px;
+        color: #eef2fb;
+        font-size: 14px;
+        font-family: "Consolas", "Cascadia Code", "Microsoft YaHei", monospace;
+        outline: none;
+        user-select: text;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      input::placeholder {
+        color: #5c667c;
+        font-family: "Microsoft YaHei", sans-serif;
+      }
+      input:focus {
+        border-color: rgba(91, 124, 250, 0.75);
+        box-shadow: 0 0 0 3px rgba(91, 124, 250, 0.16);
+      }
+      .hint {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #77829a;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #5f6a80;
+        font-size: 12px;
+        margin: 2px 0 14px;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .message {
+        min-height: 40px;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        visibility: hidden;
+        word-break: break-word;
+      }
+      .message.show {
+        visibility: visible;
+      }
+      .message.error {
+        background: rgba(255, 86, 86, 0.12);
+        border: 1px solid rgba(255, 86, 86, 0.3);
+        color: #ff9b9b;
+      }
+      .message.success {
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        color: #7ef0c3;
+      }
+      .message.info {
+        background: rgba(91, 124, 250, 0.12);
+        border: 1px solid rgba(91, 124, 250, 0.3);
+        color: #b8c8ff;
+      }
+      .footer {
+        margin-top: auto;
+        padding-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 11.5px;
+        color: #5e6a82;
+      }
+      .server {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        user-select: all;
+      }
+      .quit {
+        background: none;
+        border: 0;
+        color: #8894ac;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 6px;
+      }
+      .quit:hover {
+        color: #ffb4b4;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="drag"></div>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">OBA</div>
+        <div>
+          <h1>OBA 直播工具</h1>
+          <p>设备授权激活 · 激活后即可开始使用</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">
+          <span>本机设备码</span>
+          <span id="appVersion"></span>
+        </div>
+        <div class="fp-row">
+          <div class="fp" id="fingerprint" title="完整设备指纹">获取中…</div>
+          <button class="btn btn-ghost" id="copyBtn" type="button">复制</button>
+        </div>
+        <p class="hint">激活、解绑或技术支持时，请向客服提供上方设备码。</p>
+      </div>
+
+      <div class="card">
+        <div class="label">
+          <span>激活码</span>
+        </div>
+        <div class="input-row">
+          <input
+            id="codeInput"
+            type="text"
+            placeholder="请输入授权激活码"
+            autocomplete="off"
+            spellcheck="false"
+            autofocus
+          />
+          <button class="btn btn-primary" id="activateBtn" type="button">立即激活</button>
+        </div>
+        <p class="hint">请输入随卡密或购买凭证发放的激活码，激活后自动绑定当前设备。</p>
+      </div>
+
+      <div id="trialSection">
+        <div class="divider">没有激活码？</div>
+        <button class="btn btn-trial" id="trialBtn" type="button">免费试用 1 天</button>
+        <p class="hint" style="text-align: center">每台设备仅可领取一次试用，到期后请使用激活码激活。</p>
+      </div>
+
+      <div class="message" id="message"></div>
+
+      <div class="footer">
+        <span class="server" id="serverUrl"></span>
+        <button class="quit" id="quitBtn" type="button">退出软件</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const bridge = window.licenseBridge
+        const el = {
+          fingerprint: document.getElementById('fingerprint'),
+          copyBtn: document.getElementById('copyBtn'),
+          codeInput: document.getElementById('codeInput'),
+          activateBtn: document.getElementById('activateBtn'),
+          trialBtn: document.getElementById('trialBtn'),
+          trialSection: document.getElementById('trialSection'),
+          message: document.getElementById('message'),
+          quitBtn: document.getElementById('quitBtn'),
+          serverUrl: document.getElementById('serverUrl'),
+          appVersion: document.getElementById('appVersion'),
+        }
+
+        const ERROR_MESSAGES = {
+          '300001': '授权码不存在',
+          '300002': '授权码已存在',
+          '300003': '授权码已被锁定',
+          '300004': '激活数量已达上限',
+          '300005': '硬件指纹格式错误',
+          '300006': '许可证不存在',
+          '300007': '许可证已被撤销',
+          '300008': '硬件指纹不匹配',
+          '300009': '许可证文件生成失败',
+          '300010': '配置参数错误',
+          '300013': '激活码已冻结',
+          '300014': '激活码已作废',
+          '300015': '激活码已过期',
+          '300016': '设备绑定已失效，请重新激活',
+          '300017': '授权已失效，请重新激活',
+          '300018': '激活码已绑定其他设备，请先解绑',
+          '300019': '产品不存在或已停用',
+          '300020': '激活码与当前产品不匹配',
+          '300021': '卡种不存在或已停用',
+          '300024': '永久卡无需增加时长',
+          '300025': '自助解绑过于频繁，请联系客服',
+          '300026': '卡密或设备码不正确',
+          '300027': '该设备已领取过试用',
+          '300028': '该产品未开放试用',
+          '300029': '当前设备已有有效授权，可直接使用',
+          '300037': '请求过于频繁，请稍后再试',
+          TIMEOUT: '连接授权服务器超时，请检查网络后重试。',
+          NETWORK: '无法连接授权服务器，请检查网络后重试。',
+          BAD_URL: '授权服务器地址无效，请检查配置。',
+          EMPTY_CODE: '请输入激活码。',
+        }
+
+        function friendlyMessage(code, message) {
+          if (code && ERROR_MESSAGES[code]) return ERROR_MESSAGES[code]
+          if (message && String(message).trim()) return String(message).trim()
+          return '操作失败，请稍后重试。'
+        }
+
+        let busy = false
+        function setBusy(value) {
+          busy = value
+          el.activateBtn.disabled = value
+          el.trialBtn.disabled = value
+          el.copyBtn.disabled = value
+          el.codeInput.disabled = value
+          el.activateBtn.textContent = value ? '处理中…' : '立即激活'
+          el.trialBtn.textContent = value ? '处理中…' : `免费试用 ${status ? status.trialDays : 1} 天`
+        }
+
+        function showMessage(type, text) {
+          el.message.className = 'message show ' + type
+          el.message.textContent = text
+        }
+
+        function clearMessage() {
+          el.message.className = 'message'
+          el.message.textContent = ''
+        }
+
+        async function finishAndEnter() {
+          const res = await bridge.finish()
+          if (!res || !res.ok) {
+            showMessage('error', friendlyMessage(res && res.code, res && res.message))
+            setBusy(false)
+          }
+        }
+
+        let status = null
+
+        async function loadStatus() {
+          if (!bridge) {
+            showMessage('error', '授权组件加载失败，请重新安装软件。')
+            return
+          }
+          try {
+            status = await bridge.getStatus()
+          } catch (err) {
+            showMessage('error', '获取授权状态失败，请重启软件重试。')
+            return
+          }
+
+          el.fingerprint.textContent = status.fingerprint || '未知'
+          el.fingerprint.title = status.fingerprint || ''
+          el.serverUrl.textContent = status.serverUrl || ''
+          el.serverUrl.title = status.serverUrl || ''
+          el.appVersion.textContent = status.appVersion ? 'v' + status.appVersion : ''
+
+          if (status.trialEnabled === false) {
+            el.trialSection.classList.add('hidden')
+          } else {
+            el.trialBtn.textContent = `免费试用 ${status.trialDays || 1} 天`
+            el.trialSection.classList.remove('hidden')
+          }
+
+          if (status.licensed) {
+            showMessage('success', '已授权，正在进入…')
+            await finishAndEnter()
+            return
+          }
+          el.codeInput.focus()
+        }
+
+        async function submitActivate() {
+          if (busy) return
+          const code = el.codeInput.value.trim()
+          if (!code) {
+            showMessage('error', ERROR_MESSAGES.EMPTY_CODE)
+            el.codeInput.focus()
+            return
+          }
+          clearMessage()
+          setBusy(true)
+          try {
+            const res = await bridge.activate(code)
+            if (res && res.ok) {
+              showMessage('success', '激活成功，正在进入…')
+              await finishAndEnter()
+              return
+            }
+            showMessage('error', friendlyMessage(res && res.code, res && res.message))
+          } catch (err) {
+            showMessage('error', '激活请求失败，请检查网络后重试。')
+          }
+          setBusy(false)
+        }
+
+        async function claimTrial() {
+          if (busy) return
+          clearMessage()
+          setBusy(true)
+          try {
+            const res = await bridge.claimTrial()
+            if (res && res.ok) {
+              showMessage('success', res.alreadyLicensed ? '当前设备已有授权，正在进入…' : '试用已开通，正在进入…')
+              await finishAndEnter()
+              return
+            }
+            showMessage('error', friendlyMessage(res && res.code, res && res.message))
+          } catch (err) {
+            showMessage('error', '领取试用失败，请检查网络后重试。')
+          }
+          setBusy(false)
+        }
+
+        el.copyBtn.addEventListener('click', async () => {
+          if (!status) return
+          const text = status.fingerprint || ''
+          let copied = false
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text)
+              copied = true
+            }
+          } catch (_) {}
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea')
+              ta.value = text
+              ta.style.position = 'fixed'
+              ta.style.opacity = '0'
+              document.body.appendChild(ta)
+              ta.select()
+              copied = document.execCommand('copy')
+              document.body.removeChild(ta)
+            } catch (_) {}
+          }
+          const old = el.copyBtn.textContent
+          el.copyBtn.textContent = copied ? '已复制' : '复制失败'
+          setTimeout(() => {
+            el.copyBtn.textContent = old
+          }, 1400)
+        })
+
+        el.activateBtn.addEventListener('click', submitActivate)
+        el.trialBtn.addEventListener('click', claimTrial)
+        el.codeInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            submitActivate()
+          }
+        })
+        el.quitBtn.addEventListener('click', () => {
+          if (bridge) bridge.quit()
+        })
+
+        loadStatus()
+      })()
+    </script>
+  </body>
+</html>

@@ -9,6 +9,7 @@ import { updateManager } from './managers/UpdateManager'
 import { providerService } from './services/ProviderService'
 import windowManager from './windowManager'
 import './ipc'
+import * as license from './license'
 import { createLogger } from './logger'
 import { accountManager } from './managers/AccountManager'
 
@@ -90,8 +91,8 @@ const indexHtml = path.join(RENDERER_DIST, 'index.html')
 async function createWindow() {
   win = new BrowserWindow({
     title: `OBA 直播工具 - v${app.getVersion()}`,
-    width: 1600, // 【临时】教程截图用
-    height: 1000, // 【临时】教程截图用
+    width: 1280,
+    height: 800,
     autoHideMenuBar: app.isPackaged,
     icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
     webPreferences: {
@@ -133,11 +134,65 @@ async function createWindow() {
   })
 }
 
-app
-  .whenReady()
-  .then(logStartupInfo)
-  .then(() => providerService.initialize())
-  .then(createWindow)
+let booted = false
+let providerReadyPromise: Promise<unknown> | null = null
+
+app.whenReady().then(logStartupInfo).then(startLicenseFlow)
+
+function handleBootFailure(error: unknown) {
+  const logger = createLogger('startup')
+  logger.error('启动主界面失败', error)
+  dialog.showErrorBox(
+    '启动失败',
+    `应用初始化失败：${error instanceof Error ? error.message : String(error)}`,
+  )
+  app.quit()
+}
+
+async function bootApp() {
+  if (booted) return
+  booted = true
+
+  if (!providerReadyPromise) providerReadyPromise = providerService.initialize()
+  await providerReadyPromise
+
+  await createWindow()
+  license.closeActivationWindow()
+
+  license.startHeartbeat(() => {
+    const logger = createLogger('license')
+    logger.error('授权已失效，退出应用')
+    dialog.showErrorBox('授权已失效', '许可证已过期或被撤销，请重新激活后使用。')
+    if (win && !win.isDestroyed()) win.destroy()
+    win = null
+    app.quit()
+  })
+}
+
+async function startLicenseFlow() {
+  const logger = createLogger('license')
+  license.init({
+    userDataDir: app.getPath('userData'),
+    appVersion: app.getVersion(),
+    log: message => logger.info(message),
+  })
+
+  try {
+    const activated = await license.ensureActivated()
+    if (activated) {
+      await bootApp()
+      return
+    }
+  } catch (error) {
+    logger.error('授权检查异常', error)
+  }
+
+  license.openActivationWindow({
+    onActivated: () => {
+      void bootApp().catch(handleBootFailure)
+    },
+  })
+}
 
 app.on('window-all-closed', async () => {
   win = null
@@ -146,10 +201,17 @@ app.on('window-all-closed', async () => {
 })
 
 app.on('second-instance', () => {
-  if (win) {
+  if (win && !win.isDestroyed()) {
     // Focus on the main window if the user tried to open another
     if (win.isMinimized()) win.restore()
     win.focus()
+    return
+  }
+  const allWindows = BrowserWindow.getAllWindows()
+  if (allWindows.length) {
+    const target = allWindows[0]
+    if (target.isMinimized()) target.restore()
+    target.focus()
   }
 })
 
@@ -157,8 +219,14 @@ app.on('activate', () => {
   const allWindows = BrowserWindow.getAllWindows()
   if (allWindows.length) {
     allWindows[0].focus()
+  } else if (license.getStatus().licensed) {
+    void bootApp().catch(handleBootFailure)
   } else {
-    createWindow()
+    license.openActivationWindow({
+      onActivated: () => {
+        void bootApp().catch(handleBootFailure)
+      },
+    })
   }
 })
 
